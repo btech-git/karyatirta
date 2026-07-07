@@ -1,0 +1,60 @@
+<?php
+
+/**
+ * @property integer $id
+ * @property string $name
+ * @property integer $is_inactive
+ *
+ * @property PurchasePaymentHeader[] $purchasePaymentHeaders
+ * @property SaleDownpayment[] $saleDownpayments
+ * @property SalePaymentHeader[] $salePaymentHeaders
+ */
+class PaymentTypeBase extends ActiveRecord
+{
+	public function tableName()
+	{
+		return 'tblkt_payment_type';
+	}
+
+	public function rules()
+	{
+		return array(
+			array('name', 'required'),
+			array('is_inactive', 'numerical', 'integerOnly'=>true),
+			array('name', 'length', 'max'=>60),
+			// The following rule is used by search().
+			array('id, name, is_inactive', 'safe', 'on'=>'search'),
+		);
+	}
+
+	public function relations()
+	{
+		return array(
+			'purchasePaymentHeaders' => array(self::HAS_MANY, 'PurchasePaymentHeader', 'payment_type_id'),
+			'saleDownpayments' => array(self::HAS_MANY, 'SaleDownpayment', 'payment_type_id'),
+			'salePaymentHeaders' => array(self::HAS_MANY, 'SalePaymentHeader', 'payment_type_id'),
+		);
+	}
+
+	public function attributeLabels()
+	{
+		return array(
+			'id' => 'ID',
+			'name' => 'Name',
+			'is_inactive' => 'Is Inactive',
+		);
+	}
+
+	public function search()
+	{
+		$criteria = new CDbCriteria;
+
+		$criteria->compare('t.id', $this->id);
+		$criteria->compare('t.name', $this->name, true);
+		$criteria->compare('t.is_inactive', $this->is_inactive);
+
+		return new CActiveDataProvider($this, array(
+			'criteria'=>$criteria,
+		));
+	}
+}
